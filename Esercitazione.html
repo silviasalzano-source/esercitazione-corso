@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART Goals - Trainer Panel Visual</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* PALETTE CROMATICA ISTITUZIONALE */
+        :root {
+            --brand-red: #BD0A0A;
+            --brand-red-hover: #990808;
+            --bg-rose-soft: #FDF2F2;
+            --border-coral: #FCA5A5;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --success-green: #15803d;
+            --success-bg: #f0fdf4;
+            --border-gray: #cbd5e1;
+            --warning-amber: #d97706;
+            --warning-bg: #fffbeb;
+        }
+
+        /* STILI GENERALI */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+            border: 1px solid var(--border-coral);
+            position: relative;
+        }
+
+        /* STATI DELLE SCHERMATE */
+        .screen { display: none; width: 100%; height: 100%; min-height: 550px; flex-direction: column; padding: 50px; }
+        .screen.active { display: flex; }
+
+        /* HEADER INFO */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--bg-rose-soft);
+            padding-bottom: 25px;
+            margin-bottom: 35px;
+        }
+
+        .header-title {
+            font-family: 'Poppins', sans-serif;
+            color: var(--brand-red);
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            background: var(--bg-rose-soft);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--brand-red);
+            border: 1px solid var(--border-coral);
+            transition: all 0.2s;
+        }
+
+        /* Timer Badge Interattivo */
+        .timer-badge-active {
+            cursor: pointer;
+            user-select: none;
+        }
+        .timer-badge-active:hover {
+            background: #fee2e2;
+            border-color: var(--brand-red);
+        }
+        .timer-paused {
+            background: #f1f5f9;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+        .timer-warning-active {
+            background: #ffe4e6;
+            color: #e11d48;
+            border-color: #f43f5e;
+            animation: pulse-badge 1s infinite alternate;
+        }
+
+        @keyframes pulse-badge {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        /* INTRO SCREEN */
+        .intro-screen { text-align: center; justify-content: center; align-items: center; gap: 30px; display: flex; flex-direction: column; height: 100%; }
+        .intro-screen h1 { font-family: 'Poppins', sans-serif; font-size: 56px; color: var(--brand-red); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; }
+        
+        .btn-start {
+            background: var(--brand-red);
+            color: #ffffff;
+            border: none;
+            padding: 18px 45px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 18px;
+            font-family: 'Poppins';
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(189, 10, 10, 0.15);
+        }
+        .btn-start:hover { background: var(--brand-red-hover); transform: translateY(-2px); }
+
+        /* NUOVO BOTTONE INTRO (Bianco con bordo rosso) */
+        .btn-intro {
+            background: #ffffff;
+            color: var(--brand-red);
+            border: 4px solid var(--brand-red);
+            padding: 15px 70px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 26px;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(189, 10, 10, 0.08);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-intro:hover {
+            background: var(--bg-rose-soft);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 25px rgba(189, 10, 10, 0.15);
+        }
+
+        /* AREA DI GIOCO */
+        .sorting-area {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            flex-grow: 1;
+            align-items: center;
+        }
+
+        .card-container-wrapper {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* Barra del tempo visiva */
+        .timer-progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .timer-progress-bar {
+            height: 100%;
+            width: 100%;
+            background: var(--brand-red);
+            transition: width 1s linear, background-color 0.3s;
+        }
+
+        .timer-progress-bar.warning {
+            background: #e11d48;
+        }
+
+        .card-container {
+            position: relative;
+            height: 420px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .case-card {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border: 3px solid var(--brand-red);
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            position: absolute;
+            box-shadow: 0 15px 35px rgba(189,10,10,0.04);
+            z-index: 5;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+
+        .case-card.card-warning {
+            border-color: #f43f5e;
+            background-color: #fff1f2;
+        }
+
+        /* Contenitore Illustrazione SVG */
+        .card-image-container {
+            width: 100%;
+            height: 220px;
+            background-color: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            position: relative;
+        }
+        
+        .card-image-container svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .case-card .case-text {
+            font-size: 19px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--text-main);
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        /* TARGET ZONE CONTROLS */
+        .target-zones {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .zone-btn {
+            background: #ffffff;
+            border: 2px dashed var(--border-gray);
+            border-radius: 16px;
+            padding: 22px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+        }
+
+        .zone-btn.task:hover { border-color: #64748b; background: #f1f5f9; color: #334155; }
+        .zone-btn.goal:hover { border-color: var(--brand-red); background: var(--bg-rose-soft); color: var(--brand-red); }
+        .zone-btn.trap:hover { border-color: #d97706; background: #fffbeb; color: #b45309; }
+        .zone-btn i { font-size: 24px; opacity: 0.6; }
+        
+        /* POPUP OVERLAY */
+        .debriefing-popup {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .popup-card {
+            background: #ffffff;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 650px;
+            padding: 40px;
+            border: 4px solid var(--brand-red);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transform: scale(0.95);
+            transition: all 0.2s ease;
+        }
+
+        .popup-card.active { transform: scale(1); }
+        .popup-header { display: flex; align-items: center; gap: 15px; font-family: 'Poppins'; font-size: 24px; font-weight: 700; color: var(--brand-red); }
+        .popup-content p { font-size: 18px; line-height: 1.6; color: var(--text-main); }
+
+        .popup-footer { display: flex; justify-content: flex-end; margin-top: 10px; }
+        .btn-continue {
+            background: var(--brand-red);
+            color: #ffffff;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            font-family: 'Poppins';
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-continue:hover { background: var(--brand-red-hover); }
+
+        /* TRAINER PANEL FOOTER CONTROLS */
+        .trainer-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 2px solid var(--bg-rose-soft);
+            padding-top: 25px;
+            margin-top: 25px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--brand-red);
+            color: var(--brand-red);
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            font-family: 'Poppins';
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-outline:hover { background: var(--bg-rose-soft); }
+
+        /* END SCREEN */
+        .end-screen { text-align: center; justify-content: center; align-items: center; gap: 25px; display: flex; flex-direction: column; height: 100%; }
+        .end-screen h2 { font-family: 'Poppins'; font-size: 42px; color: var(--brand-red); }
+        .end-screen i.main-icon { font-size: 80px; color: var(--brand-red); }
+
+        /* ANIMATED SHAKE FOR TIME OUT */
+        .shake { animation: shakeAnim 0.4s ease-in-out; }
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+
+        <!-- SCREEN 1: INTRO (PULITA) -->
+        <div class="screen active" id="screen-intro">
+            <div class="intro-screen">
+                <img src="https://media.giphy.com/media/jUwpNzg9IcyrK/giphy.gif" alt="Homer Simpson che entra nella siepe" style="width: 320px; border-radius: 20px; box-shadow: 0 15px 30px rgba(189, 10, 10, 0.15); margin-bottom: 10px;">
+                <h1 style="text-align: center; margin: 10px 0;">ESERCITAZIONE</h1>
+                <button class="btn-intro" onclick="startGame()">Via</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: GAMEPLAY (TRAINER FOCUS CON TIMER) -->
+        <div class="screen" id="screen-gameplay">
+            <div class="game-header">
+                <div class="header-title" id="dynamic-header-title">
+                    <i class="fa-solid fa-display"></i> Esempio 1
+                </div>
+                <div class="header-badges">
+                    <!-- TIMER INTERATTIVO DA 1 MINUTO -->
+                    <div class="stat-badge timer-badge-active" id="timer-badge" onclick="toggleTimer()">
+                        <i class="fa-solid fa-circle-play" id="timer-icon"></i> <span id="timer-text">01:00</span>
+                    </div>
+                    <div class="stat-badge progress-badge">
+                        <i class="fa-solid fa-layer-group"></i> Scheda: <span id="card-index">1/10</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sorting-area">
+                <!-- CASE CARD BOX CON TIMER VISIVO -->
+                <div class="card-container-wrapper">
+                    <!-- Barra del tempo visiva -->
+                    <div class="timer-progress-container">
+                        <div class="timer-progress-bar" id="timer-bar"></div>
+                    </div>
+                    
+                    <div class="card-container">
+                        <div class="case-card" id="current-card">
+                            <!-- Contenitore Illustrazione Vettoriale Dinamica -->
+                            <div class="card-image-container" id="case-image-box">
+                                <!-- L'SVG animato viene iniettato qui via JavaScript -->
+                            </div>
+                            <!-- Testo dell'esempio -->
+                            <div class="case-text" id="case-text-content">Caricamento in corso...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TARGET ZONE CONTROLS -->
+                <div class="target-zones">
+                    <button class="zone-btn task" onclick="selectCategory('TASK')">
+                        <span><i class="fa-solid fa-list-check" style="color: #64748b; margin-right: 15px;"></i> TASK</span>
+                        <i class="fa-solid fa-circle-question"></i>
+                    </button>
+                    <button class="zone-btn goal" onclick="selectCategory('OBIETTIVO')">
+                        <span><i class="fa-solid fa-bullseye" style="color: var(--brand-red); margin-right: 15px;"></i> OBIETTIVO</span>
+                        <i class="fa-solid fa-circle-question"></i>
+                    </button>
+                    <button class="zone-btn trap" onclick="selectCategory('TRAPPOLA')">
+                        <span><i class="fa-solid fa-triangle-exclamation" style="color: #d97706; margin-right: 15px;"></i> TRAPPOLA</span>
+                        <i class="fa-solid fa-circle-question"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- FOOTER CONTROLS -->
+            <div class="trainer-nav">
+                <button class="btn-outline" onclick="exitToMenu()"><i class="fa-solid fa-arrow-left"></i> Esci</button>
+                <button class="btn-outline" onclick="revealCurrentBriefing()"><i class="fa-solid fa-eye"></i> Mostra Solo Debriefing</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: END SCREEN -->
+        <div class="screen" id="screen-end">
+            <div class="end-screen">
+                <i class="fa-solid fa-circle-check main-icon"></i>
+                <h2>Esercitazione Conclusa</h2>
+                
+                <!-- GIF HOMER "MITICO" -->
+                <img src="https://media.giphy.com/media/xT5LMHxhOfscxPfIfm/giphy.gif" alt="Homer Simpson Mitico" style="width: 280px; border-radius: 16px; box-shadow: 0 10px 25px rgba(189,10,10,0.15); margin: 10px 0;">
+                
+                <button class="btn-continue" style="margin-top: 20px;" onclick="exitToMenu()">Riavvia Percorso</button>
+            </div>
+        </div>
+
+        <!-- DEBRIEFING POPUP OVERLAY -->
+        <div class="debriefing-popup" id="popup-overlay">
+            <div class="popup-card" id="popup-card">
+                <div class="popup-header" id="popup-status-header">
+                    <i class="fa-solid fa-circle-info" id="popup-status-icon"></i>
+                    <span id="popup-status-title">Spiegazione</span>
+                </div>
+                <hr style="border: none; border-top: 1px solid var(--border-coral);">
+                <div class="popup-content" style="display: flex; gap: 25px; align-items: center;">
+                    <img id="popup-gif" src="" alt="Feedback" style="width: 160px; border-radius: 12px; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border: 3px solid #e2e8f0;">
+                    <p id="popup-debrief-text" style="flex: 1; margin: 0;">...</p>
+                </div>
+                <div class="popup-footer">
+                    <button class="btn-continue" onclick="closePopup()">Prossima Scheda <i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // DATA SET: The 10 curated cases
+        const database = [
+            {
+                id: 1,
+                text: "Aggiornare il file Excel dei contatti clienti ogni venerdì entro le ore 16:00.",
+                category: "TASK",
+                debrief: "È un <strong>Task (Il Fare)</strong>. Si tratta di un'attività prescritta, ricorrente e meramente esecutiva. Risponde alla domanda pragmatica <em>'Cosa devo fare oggi?'</em> e non richiede una pianificazione strategica."
+            },
+            {
+                id: 2,
+                text: "Ridurre del 15% i costi di spedizione dei prodotti entro i prossimi 6 mesi, rinegoziando i contratti con i fornitori.",
+                category: "OBIETTIVO",
+                debrief: "È un <strong>Obiettivo SMART (Il Pensare)</strong>. Soddisfa pienamente i criteri: presenta un indicatore numerico quantitativo chiaro (<strong>15%</strong>), una tempistica definita (<strong>6 mesi</strong>) e un'azione strategica chiara (<strong>ridurre</strong>)."
+            },
+            {
+                id: 3,
+                text: "Partecipare al corso di formazione sulla gestione del tempo programmato per lunedì prossimo.",
+                category: "TASK",
+                debrief: "È un <strong>Task (Il Fare)</strong>. Frequentare un corso o presenziare a un evento è un'attività intermedia (un <strong>input</strong>), non un risultato finale di business (un <strong>output</strong>). L'attività in sé non garantisce il miglioramento della prestazione."
+            },
+            {
+                id: 4,
+                text: "Ottenere la certificazione tecnica di UiPath entro 12 mesi, completando il percorso formativo previsto.",
+                category: "OBIETTIVO",
+                debrief: "È un <strong>Obiettivo SMART (Il Pensare)</strong>. A differenza del caso precedente, qui il focus non è sul 'frequentare', ma sul risultato finale visibile e misurabile, rappresentato dall'attestato in mano. È un obiettivo di qualità binario (Sì/No)."
+            },
+            {
+                id: 5,
+                text: "Azzerare le scadenze non rispettate nei primi 30 giorni, dedicando i primi 15 minuti della giornata a prioritizzare i task.",
+                category: "OBIETTIVO",
+                debrief: "È un <strong>Obiettivo SMART (Il Pensare)</strong>. Modello preso direttamente dal <em>'Caso di Riccardo'</em>. Definisce un indicatore di impatto finale chiaro (<strong>0 ritardi</strong>) supportato da un'azione abilitante di pianificazione."
+            },
+            {
+                id: 6,
+                text: "Ottimizzare la gestione del tempo per supporto al resto del team.",
+                category: "TRAPPOLA",
+                debrief: "È una <strong>Trappola (Desiderio Vago)</strong>! È privo di metriche numeriche, scadenze temporali o percentuali. È focalizzato sul puro sforzo ('ottimizzare') e non sul risultato concreto, rendendolo impossibile da misurare oggettivamente."
+            },
+            {
+                id: 7,
+                text: "Riorganizzare l'archivio cartaceo dell'ufficio secondo il nuovo protocollo aziendale entro il 30 giugno.",
+                category: "OBIETTIVO",
+                debrief: "È un <strong>Obiettivo Qualitativo</strong> valido. Pur non contenendo percentuali, stabilisce una scadenza chiara (<strong>30 giugno</strong>) e un vincolo di conformità oggettivo (il <strong>nuovo protocollo</strong>). A fine periodo la valutazione sarà di tipo Sì/No."
+            },
+            {
+                id: 8,
+                text: "Essere più comunicativi nel team e ridurre i conflitti.",
+                category: "TRAPPOLA",
+                debrief: "È una <strong>Trappola (Desiderio Vago)</strong>! Questo è un errore classico: si focalizza sull'atteggiamento o la personalità anziché sul comportamento visibile. Chi decide se si è più comunicativi? Ricorda: <em>'Un obiettivo senza numeri è solo un desiderio'</em>."
+            },
+            {
+                id: 9,
+                text: "Organizzare 1 meeting di allineamento settimanale da 30 minuti per i primi 6 mesi.",
+                category: "OBIETTIVO",
+                debrief: "È un <strong>Obiettivo SMART</strong> corretto. Costituisce la corretta traduzione del desiderio vago precedente: descrive un'azione specifica, quantificabile (<strong>1 meeting da 30 min</strong>) e temporizzata (<strong>6 mesi</strong>)."
+            },
+            {
+                id: 10,
+                text: "Identificare almeno 5 processi interni da automatizzare tramite strumenti RPA entro i primi 12 mesi.",
+                category: "OBIETTIVO",
+                debrief: "È un <strong>Obiettivo SMART (Il Pensare)</strong>. Definisce chiaramente un output numerico misurabile (<strong>5 processi</strong>), un arco temporale definito (<strong>12 mesi</strong>) e un impatto di business premiabile."
+            }
+        ];
+
+        // FUNZIONE CHE GENERA LE ILLUSTRAZIONI VETTORIALI ANIMATE (PERTINENTI AI CASI)
+        function getCardSVG(id) {
+            const width = "100%";
+            const height = "100%";
+            
+            switch(id) {
+                case 1: // Excel Venerdì 16:00 con lista clienti
+                    return `
+                    <svg width="${width}" height="${height}" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <style>
+                            @keyframes slideRows {
+                                0%, 20% { transform: translateY(0); }
+                                33%, 53% { transform: translateY(-30px); }
+                                66%, 86% { transform: translateY(-60px); }
+                                100% { transform: translateY(0); }
+                            }
+                            @keyframes highlightRow {
+                                0%, 100% { fill: #f1f5f9; }
+                                50% { fill: #d1fae5; } /* Verde chiaro Excel */
+                            }
+                            @keyframes pulseTag {
+                                0%, 100% { transform: scale(1); filter: drop-shadow(0 2px 4px rgba(220, 38, 38, 0.4)); }
+                                50% { transform: scale(1.05); filter: drop-shadow(0 4px 8px rgba(220, 38, 38, 0.6)); }
+                            }
+                            .row-group { animation: slideRows 9s infinite cubic-bezier(0.4, 0, 0.2, 1); }
+                            .active-row { animation: highlightRow 2s infinite ease-in-out; }
+                            .deadline-tag { animation: pulseTag 1.5s infinite; transform-origin: 320px 40px; }
+                        </style>
+                        <rect width="100%" height="100%" fill="#f8fafc" />
+                        
+                        <!-- Base dell'interfaccia Excel -->
+                        <g transform="translate(40, 30)">
+                            <!-- Finestra principale -->
+                            <rect width="320" height="150" rx="6" fill="white" stroke="#cbd5e1" stroke-width="3" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.05))" />
+                            
+                            <!-- Header Excel (Verde) -->
+                            <rect width="320" height="30" rx="6" fill="#10b981" />
+                            <rect y="25" width="320" height="5" fill="#10b981" /> <!-- Per squadrare il fondo dell'header -->
+                            
+                            <!-- Icona e Titolo -->
+                            <rect x="10" y="6" width="18" height="18" rx="3" fill="white" />
+                            <text x="19" y="19" font-family="'Inter', sans-serif" font-weight="bold" font-size="12" fill="#10b981" text-anchor="middle">X</text>
+                            <text x="40" y="20" font-family="'Inter', sans-serif" font-weight="bold" font-size="12" fill="white">Contatti_Clienti_Aggiornati.xlsx</text>
+                            
+                            <!-- Intestazioni Colonne -->
+                            <rect y="30" width="320" height="25" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+                            <line x1="100" y1="30" x2="100" y2="150" stroke="#e2e8f0" stroke-width="1" />
+                            <line x1="210" y1="30" x2="210" y2="150" stroke="#e2e8f0" stroke-width="1" />
+                            
+                            <text x="15" y="47" font-family="'Inter', sans-serif" font-weight="bold" font-size="11" fill="#475569">AZIENDA</text>
+                            <text x="110" y="47" font-family="'Inter', sans-serif" font-weight="bold" font-size="11" fill="#475569">REFERENTE</text>
+                            <text x="220" y="47" font-family="'Inter', sans-serif" font-weight="bold" font-size="11" fill="#475569">STATO</text>
+                        </g>
+
+                        <!-- Dati Tabella (Mascherati per non uscire dal bordo) -->
+                        <defs>
+                            <clipPath id="table-clip">
+                                <rect x="0" y="0" width="320" height="95" />
+                            </clipPath>
+                        </defs>
+
+                        <!-- Righe animate all'interno della tabella -->
+                        <g transform="translate(40, 85)">
+                            <g clip-path="url(#table-clip)">
+                                <g class="row-group">
+                                    <!-- Riga 1: FERRARI -->
+                                    <rect x="0" y="0" width="320" height="30" fill="white" stroke="#e2e8f0" stroke-width="1" />
+                                    <text x="15" y="20" font-family="'Poppins', sans-serif" font-weight="bold" font-size="12" fill="#dc2626">FERRARI</text>
+                                    <text x="110" y="19" font-family="'Inter', sans-serif" font-size="11" fill="#64748b">L. Montezemolo</text>
+                                    <rect x="220" y="8" width="70" height="14" rx="4" fill="#d1fae5" />
+                                    <text x="255" y="19" font-family="'Inter', sans-serif" font-weight="bold" font-size="9" fill="#059669" text-anchor="middle">Contattato</text>
+
+                                    <!-- Riga 2: CREDEM (Evidenziata) -->
+                                    <rect x="0" y="30" width="320" height="30" class="active-row" stroke="#e2e8f0" stroke-width="1" />
+                                    <text x="15" y="50" font-family="'Poppins', sans-serif" font-weight="bold" font-size="12" fill="#0284c7">CREDEM</text>
+                                    <text x="110" y="49" font-family="'Inter', sans-serif" font-size="11" fill="#64748b">A. Rossi</text>
+                                    <rect x="220" y="38" width="70" height="14" rx="4" fill="#fef08a" />
+                                    <text x="255" y="49" font-family="'Inter', sans-serif" font-weight="bold" font-size="9" fill="#a16207" text-anchor="middle">In corso...</text>
+
+                                    <!-- Riga 3: MAXMARA -->
+                                    <rect x="0" y="60" width="320" height="30" fill="white" stroke="#e2e8f0" stroke-width="1" />
+                                    <text x="15" y="80" font-family="'Poppins', sans-serif" font-weight="bold" font-size="12" fill="#1e293b">MAXMARA</text>
+                                    <text x="110" y="79" font-family="'Inter', sans-serif" font-size="11" fill="#64748b">L. Maramotti</text>
+                                    <rect x="220" y="68" width="70" height="14" rx="4" fill="#fee2e2" />
+                                    <text x="255" y="79" font-family="'Inter', sans-serif" font-weight="bold" font-size="9" fill="#dc2626" text-anchor="middle">Da chiamare</text>
+                                    
+                                    <!-- Riga 4: BARILLA -->
+                                    <rect x="0" y="90" width="320" height="30" fill="white" stroke="#e2e8f0" stroke-width="1" />
+                                    <text x="15" y="110" font-family="'Poppins', sans-serif" font-weight="bold" font-size="12" fill="#1e40af">BARILLA</text>
+                                    <text x="110" y="109" font-family="'Inter', sans-serif" font-size="11" fill="#64748b">G. Barilla</text>
+                                    <rect x="220" y="98" width="70" height="14" rx="4" fill="#d1fae5" />
+                                    <text x="255" y="109" font-family="'Inter', sans-serif" font-weight="bold" font-size="9" fill="#059669" text-anchor="middle">Contattato</text>
+
+                                    <!-- Riga 5: LOOP FERRARI -->
+                                    <rect x="0" y="120" width="320" height="30" fill="white" stroke="#e2e8f0" stroke-width="1" />
+                                    <text x="15" y="140" font-family="'Poppins', sans-serif" font-weight="bold" font-size="12" fill="#dc2626">FERRARI</text>
+                                    <text x="110" y="139" font-family="'Inter', sans-serif" font-size="11" fill="#64748b">L. Montezemolo</text>
+                                    <rect x="220" y="128" width="70" height="14" rx="4" fill="#d1fae5" />
+                                    <text x="255" y="139" font-family="'Inter', sans-serif" font-weight="bold" font-size="9" fill="#059669" text-anchor="middle">Contattato</text>
+                                </g>
+                            </g>
+                        </g>
+
+                        <!-- Targhetta Scadenza 16:00 Animata (Pulsante in rosso) -->
+                        <g class="deadline-tag" transform="translate(250, 15)">
+                            <!-- Ombra e forma base -->
+                            <rect x="0" y="0" width="110" height="30" rx="8" fill="#dc2626" />
+                            <path d="M -10 15 L 10 0 L 10 30 Z" fill="#dc2626" />
+                            <!-- Testo -->
+                            <circle cx="5" cy="15" r="4" fill="white" />
+                            <text x="18" y="20" font-family="'Inter', sans-serif" font-weight="bold" font-size="11" fill="white">SCADENZA 16:00</text>
+                        </g>
+
+                        <!-- Cursore Mouse che clicca -->
+                        <g transform="translate(190, 130)">
+                            <path d="M 0 0 L 15 25 L 8 25 L 12 35 L 7 37 L 3 27 L -5 32 Z" fill="white" stroke="#1e293b" stroke-width="2" />
+                        </g>
+                    </svg>`;
+                
+                case 2: // Costi Spedizione -15% (Grafico Animato)
+                    return `
+                    <svg width="${width}" height="${height}" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <style>
+                            @keyframes drawLine { 0% { stroke-dashoffset: 400; } 100% { stroke-dashoffset: 0; } }
+                            @keyframes fadeArea { 0% { opacity: 0; } 100% { opacity: 0.15; } }
+                            @keyframes popTarget { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 3px #10b981); } 50% { transform: scale(1.2); filter: drop-shadow(0 0 8px #10b981); } }
+                            .trend-line { stroke-dasharray: 400; stroke-dashoffset: 400; animation: drawLine 2s forwards ease-out; }
+                            .trend-area { opacity: 0; animation: fadeArea 1.5s forwards ease-out 1s; }
+                            .target-point { animation: popTarget 2s infinite ease-in-out; transform-origin: center; }
+                        </style>
+                        <rect width="100%" height="100%" fill="#f8fafc" />
+                        
+                        <!-- Grid Lines -->
+                        <line x1="50" y1="40" x2="350" y2="40" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4,4" />
+                        <line x1="50" y1="80" x2="350" y2="80" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4,4" />
+                        <line x1="50" y1="120" x2="350" y2="120" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4,4" />
+                        
+                        <!-- Axes -->
+                        <line x1="50" y1="160" x2="350" y2="160" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" /> <!-- X -->
+                        <line x1="50" y1="20" x2="50" y2="160" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" /> <!-- Y -->
+
+                        <!-- Y Axis Values -->
+                        <text x="40" y="44" font-family="monospace" font-size="10" font-weight="bold" fill="#94a3b8" text-anchor="end">100k</text>
+                        <text x="40" y="84" font-family="monospace" font-size="10" font-weight="bold" fill="#94a3b8" text-anchor="end">85k</text>
+                        <text x="40" y="124" font-family="monospace" font-size="10" font-weight="bold" fill="#94a3b8" text-anchor="end">70k</text>
+
+                        <!-- Area under the curve -->
+                        <path d="M 50 40 L 150 55 L 250 85 L 330 135 L 330 160 L 50 160 Z" fill="#10b981" class="trend-area" />
+                        
+                        <!-- Trend Line Animated -->
+                        <path d="M 50 40 L 150 55 L 250 85 L 330 135" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="trend-line" />
+
+                        <!-- Data Points -->
+                        <circle cx="50" cy="40" r="5" fill="#10b981" />
+                        <circle cx="150" cy="55" r="5" fill="#10b981" />
+                        <circle cx="250" cy="85" r="5" fill="#10b981" />
+
+                        <!-- Final Target Point -->
+                        <g transform="translate(330, 135)" class="target-point">
+                            <circle cx="0" cy="0" r="7" fill="#10b981" stroke="white" stroke-width="2.5" />
+                        </g>
+
+                        <!-- Goal Label (-15%) -->
+                        <g transform="translate(330, 100)">
+                            <rect x="-25" y="-15" width="50" height="22" rx="6" fill="#BD0A0A" filter="drop-shadow(0 2px 4px rgba(189,10,10,0.3))" />
+                            <path d="M -5 7 L 5 7 L 0 14 Z" fill="#BD0A0A" />
+                            <text x="0" y="1" font-family="'Poppins', sans-serif" font-weight="bold" font-size="13" fill="white" text-anchor="middle">-15%</text>
+                        </g>
+
+                        <!-- X Axis Labels (Timeline) -->
+                        <text x="50" y="178" font-family="sans-serif" font-weight="bold" font-size="11" fill="#64748b" text-anchor="middle">Inizio</text>
+                        <text x="150" y="178" font-family="sans-serif" font-weight="bold" font-size="11" fill="#64748b" text-anchor="middle">Mese 2</text>
+                        <text x="250" y="178" font-family="sans-serif" font-weight="bold" font-size="11" fill="#64748b" text-anchor="middle">Mese 4</text>
+                        <text x="330" y="178" font-family="sans-serif" font-weight="bold" font-size="11" fill="#10b981" text-anchor="middle">Mese 6</text>
+                        
+                        <!-- Mini Truck Icon to indicate Shipping Costs -->
+                        <g transform="translate(100, 20)">
+                            <rect x="0" y="0" width="15" height="10" rx="1" fill="#94a3b8" />
+                            <path d="M 15 4 L 20 4 L 20 10 L 15 10 Z" fill="#cbd5e1" />
+                            <circle cx="4" cy="10" r="2" fill="#1e293b" />
+                            <circle cx="16" cy="10" r="2" fill="#1e293b" />
+                            <text x="35" y="9" font-family="sans-serif" font-weight="bold" font-size="10" fill="#94a3b8">Costi</text>
+                        </g>
+                    </svg>`;
+                
+                case 3: // Corso Lunedì (Formatore e Studente)
+                    return `
+                    <svg width="${width}" height="${height}" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <style>
+                            @keyframes point { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+                            @keyframes nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+                            .trainer-arm { animation: point 2s infinite ease-in-out; transform-origin: 15px 30px; }
+                            .student-head { animation: nod 2.5s infinite ease-in-out; }
+                        </style>
+                        <rect width="100%" height="100%" fill="#f8fafc" />
+                        
+                        <!-- Lavagna (Whiteboard) -->
+                        <g transform="translate(40, 40)">
+                            <rect width="140" height="90" fill="white" stroke="#cbd5e1" stroke-width="5" rx="4" />
+                            <!-- Stand della lavagna -->
+                            <line x1="20" y1="90" x2="10" y2="140" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="120" y1="90" x2="130" y2="140" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Testo e grafiche sulla lavagna -->
+                            <text x="70" y="35" font-family="'Poppins', sans-serif" font-weight="bold" font-size="14" fill="#1e293b" text-anchor="middle">TIME MGMT</text>
+                            <line x1="30" y1="50" x2="110" y2="50" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+                            <line x1="30" y1="65" x2="80" y2="65" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+                        </g>
+
+                        <!-- Formatore Frontale -->
+                        <g transform="translate(170, 70)">
+                            <!-- Corpo Formatore -->
+                            <path d="M 0 60 C 0 30, 30 30, 30 60" fill="#3b82f6" />
+                            <!-- Testa -->
+                            <circle cx="15" cy="15" r="12" fill="#fca5a5" />
+                            <!-- Braccio animato con puntatore -->
+                            <g class="trainer-arm">
+                                <line x1="15" y1="30" x2="-20" y2="10" stroke="#3b82f6" stroke-width="6" stroke-linecap="round" />
+                                <!-- Mano che impugna il puntatore -->
+                                <circle cx="-20" cy="10" r="4" fill="#fca5a5" />
+                                <line x1="-20" y1="10" x2="-50" y2="-5" stroke="#1e293b" stroke-width="3" stroke-linecap="round" />
+                            </g>
+                        </g>
+
+                        <!-- Calendario 'LUNedì' -->
+                        <g transform="translate(300, 20)">
+                            <rect width="60" height="60" rx="6" fill="white" stroke="#cbd5e1" stroke-width="3" filter="drop-shadow(0 4px 4px rgba(0,0,0,0.05))" />
+                            <rect width="60" height="20" rx="4" fill="#ef4444" />
+                            <text x="30" y="14" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">LUN</text>
+                            <text x="30" y="48" font-family="sans-serif" font-weight="bold" font-size="26" fill="#1e293b" text-anchor="middle">11</text>
+                        </g>
+
+                        <!-- Studente seduto -->
+                        <g transform="translate(270, 110)">
+                            <!-- Corpo Studente -->
+                            <path d="M 10 40 C 10 15, 40 15, 40 40" fill="#64748b" />
+                            <!-- Testa Animata (Annuisce) -->
+                            <circle cx="25" cy="5" r="12" fill="#fed7aa" class="student-head" />
+                            <!-- Scrivania -->
+                            <rect x="-10" y="40" width="70" height="6" fill="#94a3b8" rx="2" />
+                            <!-- Gambe Scrivania -->
+                            <line x1="0" y1="46" x2="0" y2="70" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+                            <line x1="50" y1="46" x2="50" y2="70" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+                            <!-- Portatile sulla scrivania -->
+                            <rect x="5" y="34" width="20" height="6" fill="#e2e8f0" rx="1" transform="skewX(-20)" />
+                        </g>
+                    </svg>`;
+                
+                case 4: // Certificazione UiPath
+                    return `
+                    <svg width="${width}" height="${height}" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <style>
+                            @keyframes shine { 0%, 100% { filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.3)); } 50% { filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.7)); } }
+                            @keyframes floatBadge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+                            .cert { animation: shine 2s infinite ease-in-out; }
+                            .badge-anim { animation: floatBadge 3s infinite ease-in-out; }
+                        </style>
+                        <rect width="100%" height="100%" fill="#f8fafc" />
+                        
+                        <!-- Certificate -->
+                        <g class="cert" transform="translate(130, 30)">
+                            <rect width="140" height="100" rx="5" fill="white" stroke="#3b82f6" stroke-width="6" />
+                            <rect x="10" y="10" width="120" height="80" fill="none" stroke="#bae6fd" stroke-width="2" />
+                            <text x="70" y="45" font-family="'Poppins'" font-weight="bold" font-size="16" fill="#1e293b" text-anchor="middle">CERT. UiPath</text>
+                            <line x1="30" y1="65" x2="90" y2="65" stroke="#cbd5e1" stroke-width="3" />
+                            <!-- Ribbon Seal -->
+                            <circle cx="110" cy="75" r="15" fill="#f59e0b" />
+                            <path d="M 105 85 L 100 110 L 110 100 L 120 110 L 115 85 Z" fill="#f59e0b" />
+                            <circle cx="110" cy="75" r="10" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="2,2" />
+                        </g>
+
+                        <!-- Timeline / 12 Months -->
+                        <g transform="translate(70, 160)">
+                            <line x1="0" y1="0" x2="260" y2="0" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+                            <circle cx="0" cy="0" r="8" fill="#94a3b8" />
+                            <circle cx="260" cy="0" r="8" fill="#10b981" />
+                            <text x="130" y="-15" font-family="'Poppins'" font-weight="bold" font-size="14" fill="#64748b" text-anchor="middle">12 MESI</text>
+                        </g>
+
+                        <!-- Digital Badge -->
+                        <g class="badge-anim" transform="translate(60, 95)">
+                            <!-- Shield/Star shape -->
+                            <polygon points="30,0 60,15 50,50 30,65 10,50 0,15" fill="#f59e0b" stroke="#d97706" stroke-width="3" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.1))" />
+                            <circle cx="30" cy="30" r="16" fill="white" />
+                            <!-- Spunta di approvazione -->
+                            <path d="M 22 30 L 28 36 L 38 24" stroke="#10b981" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                            <!-- Nastri pendenti -->
+                            <path d="M 15 55 L 10 80 L 20 75 L 30 80 L 25 55 Z" fill="#ef4444" />
+                            <path d="M 45 55 L 50 80 L 40 75 L 30 80 L 35 55 Z" fill="#ef4444" />
+                        </g>
+                    </svg>`;
+                
+                case 5: // Scadenze (Centrato, rimosso il calendario e freccia)
+                    return `
+                    <svg width="${width}" height="${height}" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <style>
+                            @keyframes typing { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+                            @keyframes cardMove { 0% { transform: translate(0, 0); } 50% { transform: translate(30px, 0); } 100% { transform: translate(0, 0); } }
+                            .hands { animation: typing 0.3s infinite alternate; }
+                            .jira-card { animation: cardMove 3s infinite ease-in-out; }
+                        </style>
+                        <rect width="100%" height="100%" fill="#f8fafc" />
+
+                        <!-- Utente che pianifica in Jira (Centrato) -->
+                        <g transform="translate(105, 10)">
+                            <!-- Scrivania -->
+                            <rect x="0" y="150" width="190" height="8" fill="#94a3b8" rx="4" />
+                            <line x1="20" y1="158" x2="20" y2="190" stroke="#475569" stroke-width="5" />
+                            <line x1="170" y1="158" x2="170" y2="190" stroke="#475569" stroke-width="5" />
+                            
+                            <!-- Tazza di Caffè fumante -->
+                            <rect x="150" y="135" width="12" height="15" fill="#ef4444" rx="2" />
+                            <path d="M 162 138 C 168 138, 168 148, 162 148" fill="none" stroke="#ef4444" stroke-width="2" />
+                            <path d="M 153 130 Q 155 125 153 120" stroke="#cbd5e1" stroke-width="1.5" fill="none" class="hands" />
+                            <path d="M 158 132 Q 160 127 158 122" stroke="#cbd5e1" stroke-width="1.5" fill="none" class="hands" style="animation-delay: 0.2s;" />
+
+                            <!-- Utente -->
+                            <g transform="translate(10, 60)">
+                                <path d="M 0 90 C 0 30, 50 30, 50 90" fill="#3b82f6" /> <!-- Corpo -->
+                                <circle cx="25" cy="15" r="18" fill="#fca5a5" /> <!-- Testa -->
+                                <path d="M 5 15 C 5 -10, 45 -10, 45 15" fill="#1e293b" /> <!-- Capelli -->
+                                <!-- Braccio animato che digita -->
+                                <path d="M 15 50 Q 40 55 60 75" stroke="#2563eb" stroke-width="8" fill="none" stroke-linecap="round" class="hands" />
+                            </g>
+
+                            <!-- Monitor PC con Jira -->
+                            <g transform="translate(80, 55)">
+                                <!-- Stand -->
+                                <rect x="45" y="80" width="10" height="15" fill="#64748b" />
+                                <rect x="30" y="95" width="40" height="5" fill="#475569" rx="2" />
+                                <!-- Schermo -->
+                                <rect x="0" y="0" width="100" height="80" fill="#1e293b" rx="4" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.1))" />
+                                <rect x="2" y="2" width="96" height="76" fill="white" rx="2" />
+                                
+                                <!-- Header Jira -->
+                                <rect x="2" y="2" width="96" height="14" fill="#0052CC" rx="2" /> 
+                                <circle cx="12" cy="9" r="4" fill="white" />
+                                <text x="32" y="11" font-family="'Inter', sans-serif" font-weight="bold" font-size="8" fill="white" text-anchor="middle" letter-spacing="1">JIRA</text>
+                                
+                                <!-- Colonne Kanban -->
+                                <rect x="6" y="20" width="26" height="54" fill="#F4F5F7" rx="2" />
+                                <rect x="36" y="20" width="26" height="54" fill="#F4F5F7" rx="2" />
+                                <rect x="66" y="20" width="26" height="54" fill="#F4F5F7" rx="2" />
+
+                                <!-- Task Cards (con animazione spostamento) -->
+                                <rect x="8" y="24" width="22" height="10" fill="white" rx="1" filter="drop-shadow(0 1px 2px rgba(0,0,0,0.1))" />
+                                <!-- Card che si muove -->
+                                <rect x="8" y="38" width="22" height="10" fill="white" rx="1" filter="drop-shadow(0 1px 2px rgba(0,0,0,0.1))" class="jira-card" />
+                                
+                                <rect x="38" y="24" width="22" height="10" fill="white" rx="1" filter="drop-shadow(0 1px 2px rgba(0,0,0,0.1))" />
+                                <rect x="68" y="24" width="22" height="10" fill="white" rx="1" filter="drop-shadow(0 1px 2px rgba(0,0,0,0.1))" />
+                                <rect x="68" y="38" width="22" height="10" fill="white" rx="1" filter="drop-shadow(0 1px 2px rgba(0,0,0,0.1))" />
+                            </g>
+
+                            <!-- Orologio a muro 15 MIN -->
+                            <g transform="translate(130, 25)">
+                                <circle cx="0" cy="0" r="16" fill="white" stroke="#cbd5e1" stroke-width="3" />
+                                <path d="M 0 0 L 0 -16 A 16 16 0 0 1 16 0 Z" fill="#fef08a" />
+                                <circle cx="0" cy="0" r="2" fill="#1e293b" />
+                                <line x1="0" y1="0" x2="0" y2="-10" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+                                <line x1="0" y1="0" x2="10" y2="0" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
+                                <rect x="-18" y="20" width="36" height="12" rx="3" fill="#f59e0b" />
+                                <text x="0" y="29" font-family="'Inter', sans-serif" font-weight="bold" font-size="8" fill="white" text-anchor="middle">15 MIN</text>
+                            </g>
+                        </g>
+                    </svg>`;
+                
+                case 6: // Team Leader con Agenda (Centrato, senza i collaboratori)
+                    return `
+                    <svg width="${width}" height="${height}" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <style>
+                            @keyframes pulseSpace { 0%, 100% { fill: #d1fae5; filter: drop-shadow(0 0 2px #10b981); } 50% { fill: #a7f3d0; filter: drop-shadow(0 0 8px #10b981); } }
+                            @keyframes talk { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+                            @keyframes floatQ { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(-4px); opacity: 1; } }
+                            .free-space { animation: pulseSpace 2s infinite ease-in-out; stroke: #10b981; stroke-width: 2; stroke-dasharray: 4; }
+                            .leader-arm { animation: talk 1.5s infinite ease-in-out; transform-origin: 10px 10px; }
+                            .q-mark { animation: floatQ 2s infinite ease-in-out; }
+                        </style>
+                        <rect width="100%" height="100%" fill="#f8fafc" />
+
+                        <!-- LEADER (Centrato a Sinistra) -->
+                        <g transform="translate(70, 90)">
+                            <!-- Team Leader -->
+                            <circle cx="20" cy="-20" r="14" fill="#fed7aa" />
+                            <path d="M 0 30 C 0 -10, 40 -10, 40 30" fill="#3b82f6" />
+                            <!-- Cravatta -->
+                            <polygon points="17,-5 23,-5 20,15" fill="#1e293b" />
+                            <!-- Braccio animato che indica l'agenda -->
+                            <path class="leader-arm" d="M 25 5 Q 50 5 60 -15" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
+                        </g>
+
+                        <!-- AGENDA SETTIMANALE (Centrata a Destra) -->
+                        <g transform="translate(170, 30)">
+                            <rect width="160" height="140" rx="8" fill="white" stroke="#cbd5e1" stroke-width="4" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.05))" />
+                            <!-- Header Agenda -->
+                            <rect x="0" y="0" width="160" height="25" rx="4" fill="#1e293b" />
+                            <rect x="0" y="20" width="160" height="5" fill="#1e293b" />
+                            <text x="80" y="17" font-family="'Inter', sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle" letter-spacing="1">CALENDARIO LEADER</text>
+                            
+                            <!-- Linee Griglia -->
+                            <line x1="32" y1="25" x2="32" y2="140" stroke="#f1f5f9" stroke-width="2" />
+                            <line x1="64" y1="25" x2="64" y2="140" stroke="#f1f5f9" stroke-width="2" />
+                            <line x1="96" y1="25" x2="96" y2="140" stroke="#f1f5f9" stroke-width="2" />
+                            <line x1="128" y1="25" x2="128" y2="140" stroke="#f1f5f9" stroke-width="2" />
+                            
+                            <!-- Blocchi Impegni (Occupati) -->
+                            <rect x="4" y="30" width="24" height="40" rx="3" fill="#ef4444" opacity="0.75" />
+                            <rect x="36" y="45" width="24" height="20" rx="3" fill="#3b82f6" opacity="0.75" />
+                            <rect x="68" y="30" width="24" height="60" rx="3" fill="#f59e0b" opacity="0.75" />
+                            <rect x="100" y="70" width="24" height="50" rx="3" fill="#64748b" opacity="0.75" />
+                            <rect x="132" y="35" width="24" height="85" rx="3" fill="#8b5cf6" opacity="0.75" />
+                            <rect x="4" y="80" width="24" height="50" rx="3" fill="#ec4899" opacity="0.75" />
+                            <rect x="36" y="100" width="24" height="30" rx="3" fill="#0ea5e9" opacity="0.75" />
+
+                            <!-- Spazio Libero Evidenziato per il TEAM -->
+                            <rect class="free-space" x="68" y="100" width="24" height="30" rx="3" fill="#d1fae5" />
+                            <text x="80" y="118" font-family="'Inter', sans-serif" font-weight="bold" font-size="7" fill="#059669" text-anchor="middle">TEAM</text>
+                            
+                            <!-- Dettaglio didattico: Domanda Fluttuante -->
+                            <g transform="translate(105, 110)" class="q-mark">
+                                <rect x="0" y="-10" width="55" height="15" rx="3" fill="#10b981" />
+                                <text x="27" y="1" font-family="'Poppins', sans-serif" font-weight="bold" font-size="9" fill="white" text-anchor="middle">QUANDO?</text>
+                                <polygon points="-5,0 0,-3 0,3" fill="#10b981" />
+                            </g>
+                        </g>
+                    </svg>`;
+                
+                case 7: // Archivio Protocollo (Senza cartella)
+                    return `
+                    <svg width="${width}" height="${height}" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="100%" height="100%" fill="#f8fafc" />
+                        
+                        <!-- CASSETTO ARCHIVIO (A Sinistra) -->
+                        <g transform="translate(80, 30)">
+                            <rect width="90" height="140" fill="#cbd5e1" stroke="#475569" stroke-width="4" rx="4" filter="drop-shadow(0 4px 4px rgba(0,0,0,0.05))" />
+                            <!-- Drawer 1 -->
+                            <rect x="10" y="10" width="70" height="35" fill="white" stroke="#475569" stroke-width="2" rx="2" />
+                            <rect x="35" y="22" width="20" height="5" fill="#94a3b8" rx="2" />
+                            <!-- Drawer 2 (Aperto) -->
+                            <rect x="10" y="55" width="70" height="35" fill="white" stroke="#475569" stroke-width="2" rx="2" />
+                            <rect x="10" y="55" width="70" height="25" fill="#e2e8f0" /> 
+                            <rect x="35" y="68" width="20" height="5" fill="#94a3b8" rx="2" />
+                            <!-- Drawer 3 -->
+                            <rect x="10" y="100" width="70" height="35" fill="white" stroke="#475569" stroke-width="2" rx="2" />
+                            <rect x="35" y="112" width="20" height="5" fill="#94a3b8" rx="2" />
+                        </g>
+
+                        <!-- DATA IN RETTANGOLO ROSSO (Centrata verticalmente a destra) -->
+                        <g transform="translate(220, 78)">
+                            <rect x="0" y="0" width="90" height="44" rx="6" fill="#dc2626" filter="drop-shadow(0 4px 6px rgba(220,38,38,0.35))" />
+                            <!-- Testo Data e Scadenza centrati -->
+                            <text x="45" y="19" font-family="'Poppins', sans-serif" font-weight="bold" font-size="15" fill="white" text-anchor="middle" letter-spacing="1">30 GIU</text>
+                            <text x="45" y="35" font-family="'Poppins', sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle" letter-spacing="1">SCADENZA</text>
+                        </g>
+                    </svg>`;
+                
+                case 8: // Più comunicativi (Responsabile e Collega)
+                    return `
+                    <svg width="${width}" height="${height}" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <style>
+                            @keyframes talk { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+                            @keyframes question { 0%, 100% { opacity: 0.5; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-5px); } }
+                            @keyframes pulseVago { 0%, 100% { filter: drop-shadow(0 2px 4px rgba(239, 68, 68, 0.3)); } 50% { filter: drop-shadow(0 4px 8px rgba(239, 68, 68, 0.6)); } }
+                            .arm-anim { animation: talk 2s infinite ease-in-out; transform-origin: 15px 20px; }
+                            .q-anim { animation: question 2.5s infinite ease-in-out; }
+                            .vago-badge { animation: pulseVago 2s infinite ease-in-out; }
+                        </style>
+                        <rect width="100%" height="100%" fill="#f8fafc" />
+
+                        <!-- RESPONSABILE (A Sinistra) -->
+                        <g transform="translate(130, 110)">
+                            <!-- Corpo -->
+                            <path d="M -35 60 C -35 10, 35 10, 35 60" fill="#3b82f6" />
+                            <!-- Capelli e Testa -->
+                            <circle cx="0" cy="-15" r="20" fill="#fed7aa" />
+                            <path d="M -20 -15 C -20 -40, 20 -40, 20 -15" fill="#1e293b" />
+                            <!-- Cravatta -->
+                            <polygon points="-5,15 5,15 0,45" fill="#1e293b" />
+                            
+                            <!-- Braccio animato che gesticola -->
+                            <path class="arm-anim" d="M 15 20 Q 40 20 45 0" stroke="#2563eb" stroke-width="8" fill="none" stroke-linecap="round" />
+                            
+                            <!-- Nuvoletta Discorso -->
+                            <g transform="translate(20, -70)">
+                                <rect x="0" y="0" width="80" height="40" rx="8" fill="white" stroke="#3b82f6" stroke-width="3" />
+                                <!-- Coda della nuvoletta -->
+                                <polygon points="10,40 0,55 20,40" fill="white" stroke="#3b82f6" stroke-width="3" stroke-linejoin="round" />
+                                <!-- Copertura bordo interno per fondere la coda -->
+                                <polygon points="12,38 -2,53 22,38" fill="white" />
+                                <!-- Linee di testo (Bla bla) -->
+                                <line x1="15" y1="15" x2="65" y2="15" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+                                <line x1="15" y1="28" x2="45" y2="28" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+                            </g>
+                        </g>
+
+                        <!-- COLLEGA (A Destra) -->
+                        <g transform="translate(270, 110)">
+                            <!-- Corpo -->
+                            <path d="M -30 60 C -30 15, 30 15, 30 60" fill="#64748b" />
+                            <!-- Capelli e Testa -->
+                            <circle cx="0" cy="-10" r="18" fill="#fca5a5" />
+                            <path d="M -18 -10 C -18 -35, 18 -35, 18 -10" fill="#475569" />
+                            
+                            <!-- Nuvoletta Pensiero Dubbioso -->
+                            <g transform="translate(-40, -60)" class="q-anim">
+                                <rect x="-10" y="0" width="40" height="35" rx="8" fill="white" stroke="#64748b" stroke-width="3" />
+                                <circle cx="10" cy="43" r="5" fill="white" stroke="#64748b" stroke-width="2" />
+                                <circle cx="20" cy="53" r="3" fill="white" stroke="#64748b" stroke-width="2" />
+                                <!-- Punto interrogativo -->
+                                <text x="10" y="25" font-family="'Poppins', sans-serif" font-weight="bold" font-size="20" fill="#ef4444" text-anchor="middle">?</text>
+                            </g>
+                        </g>
+
+                        <!-- ETICHETTA "PARLIAMONE" (Al Centro) -->
+                        <g transform="translate(145, 140)" class="vago-badge">
+                            <rect x="0" y="0" width="110" height="24" rx="4" fill="#ef4444" />
+                            <text x="55" y="16" font-family="'Poppins', sans-serif" font-weight="bold" font-size="11" fill="white" text-anchor="middle" letter-spacing="1">PARLIAMONE</text>
+                        </g>
+                    </svg>`;
+                
+                case 9: // 1 Meeting 30 Min (Calendario Gmail/Google)
+                    return `
+                    <svg width="${width}" height="${height}" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <style>
+                            @keyframes popEvent { 0%, 100% { transform: scale(1); filter: drop-shadow(0 2px 4px rgba(66, 133, 244, 0.3)); } 50% { transform: scale(1.03); filter: drop-shadow(0 6px 12px rgba(66, 133, 244, 0.5)); } }
+                            .event-sal { animation: popEvent 2.5s infinite ease-in-out; transform-origin: center; }
+                        </style>
+                        <rect width="100%" height="100%" fill="#f8fafc" />
+
+                        <!-- Finestra Calendario (Stile Gmail/Google Calendar) -->
+                        <g transform="translate(20, 15)">
+                            <rect width="360" height="170" rx="8" fill="white" stroke="#cbd5e1" stroke-width="3" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.05))" />
+                            
+                            <!-- Header App -->
+                            <rect x="0" y="0" width="360" height="40" fill="#ffffff" rx="8" />
+                            <line x1="0" y1="40" x2="360" y2="40" stroke="#e2e8f0" stroke-width="2" />
+                            
+                            <!-- Menu Hamburger -->
+                            <line x1="15" y1="16" x2="30" y2="16" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+                            <line x1="15" y1="21" x2="30" y2="21" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+                            <line x1="15" y1="26" x2="30" y2="26" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+
+                            <!-- Icona Google Calendar -->
+                            <rect x="45" y="12" width="18" height="18" rx="4" fill="#ffffff" stroke="#4285F4" stroke-width="2" />
+                            <rect x="45" y="12" width="18" height="5" fill="#4285F4" rx="2" />
+                            <text x="54" y="27" font-family="'Poppins', sans-serif" font-weight="bold" font-size="9" fill="#4285F4" text-anchor="middle">31</text>
+                            
+                            <!-- Titolo -->
+                            <text x="70" y="26" font-family="'Inter', sans-serif" font-weight="600" font-size="14" fill="#475569">Calendario</text>
+
+                            <!-- Divisori Colonne (Giorni) -->
+                            <line x1="50" y1="40" x2="50" y2="170" stroke="#f1f5f9" stroke-width="2" />
+                            <line x1="150" y1="40" x2="150" y2="170" stroke="#f1f5f9" stroke-width="2" />
+                            <line x1="250" y1="40" x2="250" y2="170" stroke="#f1f5f9" stroke-width="2" />
+                            
+                            <!-- Intestazioni Giorni -->
+                            <!-- LUNEDI (Evidenziato) -->
+                            <text x="100" y="58" font-family="'Inter', sans-serif" font-weight="600" font-size="10" fill="#4285F4" text-anchor="middle">LUN</text>
+                            <circle cx="100" cy="75" r="12" fill="#4285F4" />
+                            <text x="100" y="79" font-family="'Inter', sans-serif" font-weight="bold" font-size="12" fill="#ffffff" text-anchor="middle">12</text>
+                            
+                            <!-- MARTEDI -->
+                            <text x="200" y="58" font-family="'Inter', sans-serif" font-weight="600" font-size="10" fill="#64748b" text-anchor="middle">MAR</text>
+                            <text x="200" y="79" font-family="'Inter', sans-serif" font-weight="500" font-size="14" fill="#1e293b" text-anchor="middle">13</text>
+
+                            <!-- MERCOLEDI -->
+                            <text x="300" y="58" font-family="'Inter', sans-serif" font-weight="600" font-size="10" fill="#64748b" text-anchor="middle">MER</text>
+                            <text x="300" y="79" font-family="'Inter', sans-serif" font-weight="500" font-size="14" fill="#1e293b" text-anchor="middle">14</text>
+
+                            <!-- Linee Orizzontali (Ore) -->
+                            <!-- 09:00 -->
+                            <text x="42" y="110" font-family="'Inter', sans-serif" font-size="10" fill="#94a3b8" text-anchor="end">09:00</text>
+                            <line x1="50" y1="106" x2="360" y2="106" stroke="#e2e8f0" stroke-width="1.5" />
+                            
+                            <!-- 10:00 -->
+                            <text x="42" y="145" font-family="'Inter', sans-serif" font-size="10" fill="#94a3b8" text-anchor="end">10:00</text>
+                            <line x1="50" y1="141" x2="360" y2="141" stroke="#e2e8f0" stroke-width="1.5" />
+
+                            <!-- Evento Fittizio Martedì -->
+                            <rect x="155" y="108" width="90" height="25" rx="4" fill="#34A853" opacity="0.25" />
+                            <!-- Evento Fittizio Mercoledì -->
+                            <rect x="255" y="143" width="90" height="20" rx="4" fill="#EA4335" opacity="0.25" />
+
+                            <!-- EVENTO PRINCIPALE LUNEDI: SAL Settimanale -->
+                            <g class="event-sal" transform="translate(55, 143)">
+                                <rect width="90" height="24" rx="4" fill="#4285F4" stroke="#ffffff" stroke-width="1" />
+                                <rect width="4" height="24" rx="2" fill="#174ea6" /> <!-- Bordo sinistro scuro -->
+                                <text x="10" y="11" font-family="'Inter', sans-serif" font-weight="bold" font-size="9" fill="#ffffff">SAL Settimanale</text>
+                                <text x="10" y="20" font-family="'Inter', sans-serif" font-weight="600" font-size="7" fill="#e8f0fe">10:00 - 10:30 (30m)</text>
+                            </g>
+                        </g>
+                    </svg>`;
+                
+                case 10: // 5 Processi RPA (Con utente al PC)
+                    return `
+                    <svg width="${width}" height="${height}" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                        <style>
+                            @keyframes spinGear { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+                            @keyframes pulseGlow { 0%, 100% { opacity: 0.5; filter: drop-shadow(0 0 2px #38bdf8); } 50% { opacity: 1; filter: drop-shadow(0 0 8px #38bdf8); } }
+                            @keyframes typingFast { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
+                            .gear { animation: spinGear 4s infinite linear; transform-origin: center; }
+                            .glow { animation: pulseGlow 1.5s infinite; }
+                            .hands-anim { animation: typingFast 0.2s infinite alternate; }
+                        </style>
+                        <rect width="100%" height="100%" fill="#f8fafc" />
+                        
+                        <!-- LATO SINISTRO: RPA & Utente al PC -->
+                        
+                        <!-- Robotic Brain / RPA -->
+                        <g transform="translate(100, 55)">
+                            <rect x="-35" y="-25" width="70" height="50" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="4" />
+                            <!-- Eyes -->
+                            <circle cx="-12" cy="-5" r="6" fill="#0f172a" />
+                            <circle cx="-12" cy="-5" r="2.5" fill="#38bdf8" class="glow" />
+                            <circle cx="12" cy="-5" r="6" fill="#0f172a" />
+                            <circle cx="12" cy="-5" r="2.5" fill="#38bdf8" class="glow" />
+                            <!-- Mouth / Process line -->
+                            <line x1="-12" y1="12" x2="12" y2="12" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" class="glow" />
+                            <!-- Antenna -->
+                            <line x1="0" y1="-25" x2="0" y2="-40" stroke="#475569" stroke-width="4" />
+                            <circle cx="0" cy="-40" r="5" fill="#f59e0b" />
+                            <!-- Scritta RPA -->
+                            <text x="0" y="42" font-family="'Poppins'" font-weight="bold" font-size="14" fill="#1e293b" text-anchor="middle">RPA</text>
+                        </g>
+
+                        <!-- Utente al PC (Sotto la scritta RPA) -->
+                        <g transform="translate(100, 150)">
+                            <!-- Scrivania -->
+                            <rect x="-35" y="15" width="70" height="5" fill="#94a3b8" rx="2" />
+                            <line x1="-25" y1="20" x2="-25" y2="40" stroke="#475569" stroke-width="4" />
+                            <line x1="25" y1="20" x2="25" y2="40" stroke="#475569" stroke-width="4" />
+                            
+                            <!-- Persona (Profilo) -->
+                            <!-- Corpo -->
+                            <path d="M -20 15 C -20 -10, 0 -15, 10 15" fill="#3b82f6" />
+                            <!-- Testa -->
+                            <circle cx="-5" cy="-15" r="12" fill="#fca5a5" />
+                            <!-- Capelli -->
+                            <path d="M -17 -15 C -17 -30, 7 -30, 7 -15" fill="#1e293b" />
+                            
+                            <!-- Braccio animato che digita -->
+                            <path d="M -5 -2 Q 10 5 18 12" stroke="#2563eb" stroke-width="5" fill="none" stroke-linecap="round" class="hands-anim" />
+                            
+                            <!-- PC Portatile -->
+                            <!-- Schermo -->
+                            <rect x="12" y="-5" width="18" height="20" fill="#1e293b" rx="2" transform="skewX(-10)" />
+                            <!-- Luce azzurra dello schermo -->
+                            <rect x="14" y="-3" width="14" height="16" fill="#e0f2fe" rx="1" transform="skewX(-10)" /> 
+                            <!-- Base tastiera -->
+                            <rect x="5" y="12" width="28" height="3" fill="#cbd5e1" rx="1" />
+                        </g>
+
+                        <!-- Connection Line (Dall'area RPA verso i processi) -->
+                        <g transform="translate(145, 95)">
+                            <line x1="0" y1="0" x2="25" y2="0" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4,4" class="glow" />
+                            <polygon points="30,0 20,-5 20,5" fill="#38bdf8" class="glow" />
+                        </g>
+
+                        <!-- LATO DESTRO: 5 Gears (Processi) -->
+                        <g transform="translate(260, 0)">
+                            <!-- Scritta spostata al CENTRO a SINISTRA rispetto agli ingranaggi -->
+                            <text x="-75" y="100" font-family="'Poppins'" font-weight="bold" font-size="16" fill="#1e293b" text-anchor="start">5 PROCESSI</text>
+                            
+                            <!-- Gear 1 -->
+                            <g transform="translate(20, 60)">
+                                <path class="gear" d="M -12 -5 L -12 5 L -8 8 L -5 12 L 5 12 L 8 8 L 12 5 L 12 -5 L 8 -8 L 5 -12 L -5 -12 L -8 -8 Z" fill="#94a3b8" />
+                                <circle cx="0" cy="0" r="5" fill="#f8fafc" />
+                            </g>
+                            <!-- Gear 2 -->
+                            <g transform="translate(60, 80)">
+                                <path class="gear" d="M -15 -6 L -15 6 L -10 10 L -6 15 L 6 15 L 10 10 L 15 6 L 15 -6 L 10 -10 L 6 -15 L -6 -15 L -10 -10 Z" fill="#64748b" style="animation-direction: reverse;" />
+                                <circle cx="0" cy="0" r="6" fill="#f8fafc" />
+                            </g>
+                            <!-- Gear 3 -->
+                            <g transform="translate(30, 110)">
+                                <path class="gear" d="M -10 -4 L -10 4 L -6 6 L -4 10 L 4 10 L 6 6 L 10 4 L 10 -4 L 6 -6 L 4 -10 L -4 -10 L -6 -6 Z" fill="#cbd5e1" />
+                                <circle cx="0" cy="0" r="4" fill="#f8fafc" />
+                            </g>
+                            <!-- Gear 4 -->
+                            <g transform="translate(80, 120)">
+                                <path class="gear" d="M -12 -5 L -12 5 L -8 8 L -5 12 L 5 12 L 8 8 L 12 5 L 12 -5 L 8 -8 L 5 -12 L -5 -12 L -8 -8 Z" fill="#94a3b8" />
+                                <circle cx="0" cy="0" r="5" fill="#f8fafc" />
+                            </g>
+                            <!-- Gear 5 -->
+                            <g transform="translate(60, 150)">
+                                <path class="gear" d="M -10 -4 L -10 4 L -6 6 L -4 10 L 4 10 L 6 6 L 10 4 L 10 -4 L 6 -6 L 4 -10 L -4 -10 L -6 -6 Z" fill="#64748b" style="animation-direction: reverse;" />
+                                <circle cx="0" cy="0" r="4" fill="#f8fafc" />
+                            </g>
+                        </g>
+                    </svg>`;
+                
+                default:
+                    return `<svg width="${width}" height="${height}" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#f8fafc" /></svg>`;
+            }
+        }
+
+        let currentCardIndex = 0;
+        let timeLeft = 60; // 1 minute in seconds
+        let timerId = null;
+        let isPaused = false;
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            currentCardIndex = 0;
+            loadCard(currentCardIndex);
+            switchScreen('screen-gameplay');
+        }
+
+        function loadCard(index) {
+            if (index >= database.length) {
+                stopTimer();
+                switchScreen('screen-end');
+                return;
+            }
+            document.getElementById('card-index').innerText = `${index + 1}/${database.length}`;
+            document.getElementById('case-text-content').innerText = database[index].text;
+            
+            // Aggiorna il titolo dinamico in alto
+            document.getElementById('dynamic-header-title').innerHTML = `<i class="fa-solid fa-display"></i> Esempio ${index + 1}`;
+            
+            // Inietta l'SVG vettoriale animato pertinente
+            document.getElementById('case-image-box').innerHTML = getCardSVG(database[index].id);
+            
+            // Ripristina l'estetica della scheda
+            const card = document.getElementById('current-card');
+            card.classList.remove('card-warning', 'shake');
+
+            // Avvia/Azzera il timer di 1 minuto
+            initTimer();
+        }
+
+        /* GESTIONE DEL TIMER DA 1 MINUTO */
+        function initTimer() {
+            stopTimer();
+            timeLeft = 60;
+            isPaused = false;
+            updateTimerUI();
+            
+            timerId = setInterval(() => {
+                if (!isPaused) {
+                    timeLeft--;
+                    updateTimerUI();
+                    
+                    if (timeLeft <= 0) {
+                        handleTimeOut();
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+            }
+        }
+
+        function toggleTimer() {
+            if (timeLeft <= 0) return; // Non mettere in pausa se è scaduto
+            isPaused = !isPaused;
+            
+            const timerBadge = document.getElementById('timer-badge');
+            const timerIcon = document.getElementById('timer-icon');
+            
+            if (isPaused) {
+                timerBadge.classList.add('timer-paused');
+                timerIcon.className = "fa-solid fa-circle-pause";
+            } else {
+                timerBadge.classList.remove('timer-paused');
+                timerIcon.className = "fa-solid fa-circle-play";
+            }
+        }
+
+        function updateTimerUI() {
+            const timerBadge = document.getElementById('timer-badge');
+            const timerIcon = document.getElementById('timer-icon');
+            const timerText = document.getElementById('timer-text');
+            const progressBar = document.getElementById('timer-bar');
+            
+            // Formattazione minuti e secondi
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const formattedSec = seconds < 10 ? '0' + seconds : seconds;
+            timerText.innerText = `0${minutes}:${formattedSec}`;
+            
+            // Aggiorna larghezza barra visiva
+            const progressPercent = (timeLeft / 60) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Ripristina icone standard se non in pausa
+            if (!isPaused) {
+                timerIcon.className = "fa-solid fa-circle-play";
+            }
+
+            // Allerta ultimi 15 secondi (Urgenza)
+            if (timeLeft <= 15) {
+                timerBadge.classList.add('timer-warning-active');
+                progressBar.classList.add('warning');
+                document.getElementById('current-card').classList.add('card-warning');
+            } else {
+                timerBadge.classList.remove('timer-warning-active', 'timer-paused');
+                progressBar.classList.remove('warning');
+                document.getElementById('current-card').classList.remove('card-warning');
+            }
+        }
+
+        function handleTimeOut() {
+            stopTimer();
+            
+            const timerText = document.getElementById('timer-text');
+            timerText.innerText = "TEMPO SCADUTO";
+            
+            // Feedback visivo forte (scossa e rosso)
+            const card = document.getElementById('current-card');
+            card.classList.add('shake', 'card-warning');
+            
+            // Notifica visiva immediata
+            setTimeout(() => {
+                card.classList.remove('shake');
+            }, 400);
+        }
+
+        /* FUNZIONALITÀ INTERATTIVE DI SCELTA E FEEDBACK GIF */
+        function selectCategory(userChoice) {
+            stopTimer(); // Ferma il timer per la discussione del debriefing
+            const currentCase = database[currentCardIndex];
+            
+            const header = document.getElementById('popup-status-header');
+            const icon = document.getElementById('popup-status-icon');
+            const title = document.getElementById('popup-status-title');
+            const gif = document.getElementById('popup-gif');
+
+            // Imposta titolo, colore e GIF in base alla risposta dell'aula
+            if (userChoice === currentCase.category) {
+                header.style.color = "var(--success-green)";
+                icon.className = "fa-solid fa-circle-check";
+                title.innerText = "ECCELLENTE!";
+                gif.src = "https://media.giphy.com/media/8fen5LSZcHQ5O/giphy.gif"; // GIF Mr. Burns funzionante e stabile
+                gif.style.display = "block";
+                gif.style.borderColor = "var(--success-green)";
+            } else {
+                header.style.color = "var(--brand-red)";
+                icon.className = "fa-solid fa-circle-xmark";
+                title.innerText = "D'OH! Non Esatto...";
+                gif.src = "https://i.redd.it/e1j73sjrzsxb1.gif"; // GIF Urlo Homer (Lingua zig-zag originale)
+                gif.style.display = "block";
+                gif.style.borderColor = "var(--brand-red)";
+            }
+            
+            // Mostra la spiegazione (debrief)
+            showPopup(currentCase.debrief);
+        }
+
+        function revealCurrentBriefing() {
+            stopTimer(); // Ferma il timer durante la rivelazione spontanea
+            
+            const header = document.getElementById('popup-status-header');
+            const icon = document.getElementById('popup-status-icon');
+            const title = document.getElementById('popup-status-title');
+            const gif = document.getElementById('popup-gif');
+
+            header.style.color = "var(--brand-red)"; 
+            icon.className = "fa-solid fa-circle-info";
+            title.innerText = "Spiegazione Didattica";
+            gif.style.display = "none"; // Nasconde la GIF se apri manualmente la soluzione
+
+            showPopup(database[currentCardIndex].debrief);
+        }
+
+        function showPopup(text) {
+            const overlay = document.getElementById('popup-overlay');
+            const popup = document.getElementById('popup-card');
+            document.getElementById('popup-debrief-text').innerHTML = text;
+            overlay.style.display = 'flex';
+            setTimeout(() => popup.classList.add('active'), 50);
+        }
+
+        function closePopup() {
+            const overlay = document.getElementById('popup-overlay');
+            const popup = document.getElementById('popup-card');
+            popup.classList.remove('active');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                currentCardIndex++;
+                loadCard(currentCardIndex);
+            }, 200);
+        }
+
+        function exitToMenu() {
+            stopTimer();
+            switchScreen('screen-intro');
+        }
+    </script>
+</body>
+</html>
